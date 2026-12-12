@@ -248,7 +248,7 @@ def on_message(bot, accid, event):
     if text:
         import urllib.parse
         query = urllib.parse.quote(text)
-        search_url = f"https://html.duckduckgo.com/html/?q={query}"
+        search_url = f"https://html.duckduckgo.com/html/?q={query}&kl=es-es"
         try:
             req = urllib.request.Request(search_url, headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
