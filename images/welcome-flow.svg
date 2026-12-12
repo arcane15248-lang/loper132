@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="620" height="300" fill="#f0fdfa"/>
+  <g font-size="13">
+    <rect x="20" y="30" width="260" height="50" rx="10" fill="#e2e8f0"/>
+    <text x="150" y="60" text-anchor="middle" fill="#0f172a">1. Usuario hace Secure-Join</text>
+
+    <rect x="340" y="30" width="260" height="50" rx="10" fill="#14b8a6"/>
+    <text x="470" y="52" text-anchor="middle" fill="#062b27" font-weight="700">2. Bot verifica cifrado</text>
+    <text x="470" y="70" text-anchor="middle" fill="#062b27">y envía BIENVENIDA + reglas + /start</text>
+
+    <rect x="20" y="120" width="260" height="50" rx="10" fill="#e2e8f0"/>
+    <text x="150" y="150" text-anchor="middle" fill="#0f172a">3. Usuario escribe /start</text>
+
+    <rect x="340" y="120" width="260" height="50" rx="10" fill="#0ea5e9"/>
+    <text x="470" y="142" text-anchor="middle" fill="#fff" font-weight="700">4. Bot inicia proceso</text>
+    <text x="470" y="160" text-anchor="middle" fill="#e0f2fe">inicial y explica el eco</text>
+
+    <rect x="180" y="210" width="260" height="50" rx="10" fill="#22c55e"/>
+    <text x="310" y="232" text-anchor="middle" fill="#052e16" font-weight="700">5. Cualquier texto = ECO</text>
+    <text x="310" y="250" text-anchor="middle" fill="#052e16">(se devuelve lo que escribes)</text>
+
+    <line x1="280" y1="55" x2="336" y2="55" stroke="#0f766e" stroke-width="3" marker-end="url(#b)"/>
+    <line x1="150" y1="80" x2="150" y2="116" stroke="#0f766e" stroke-width="3" marker-end="url(#b)"/>
+    <line x1="280" y1="145" x2="336" y2="145" stroke="#0f766e" stroke-width="3" marker-end="url(#b)"/>
+    <line x1="470" y1="170" x2="380" y2="208" stroke="#0f766e" stroke-width="3" marker-end="url(#b)"/>
+  </g>
+</svg>
