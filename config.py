@@ -8,23 +8,21 @@ import os
 
 def get_config():
     here = os.path.dirname(os.path.abspath(__file__))
-    data_dir = os.getenv("BOT_DATA_DIR", os.path.join(os.getcwd(), "bot_data"))
+    data_dir = (os.getenv("BOT_DATA_DIR") or os.path.join(os.getcwd(), "bot_data")).strip()
     return {
         # Chatmail relay used to auto-create the account (default: arcanechat.me)
-        "chatmail": os.getenv("CHATMAIL_DOMAIN", "arcanechat.me"),
+        "chatmail": (os.getenv("CHATMAIL_DOMAIN") or "arcanechat.me").strip(),
         # Optional: provide credentials to reuse an existing account.
-        "addr": os.getenv("DELTA_ADDR", ""),
-        "password": os.getenv("DELTA_PASSWORD", ""),
-        "bot_name": os.getenv("BOT_NAME", "EchoBot Arcane"),
-        "bot_status": os.getenv(
-            "BOT_STATUS",
-            "Bot de eco para ArcaneChat y DeltaChat. Envía /start para comenzar.",
-        ),
-        "avatar": os.getenv(
-            "BOT_AVATAR", os.path.join(here, "assets", "bot-avatar.png")
-        ),
+        "addr": (os.getenv("DELTA_ADDR") or "").strip(),
+        "password": (os.getenv("DELTA_PASSWORD") or "").strip(),
+        "bot_name": (os.getenv("BOT_NAME") or "EchoBot Arcane").strip(),
+        "bot_status": (
+            os.getenv("BOT_STATUS")
+            or "Bot de eco para ArcaneChat y DeltaChat. Envía /start para comenzar."
+        ).strip(),
+        "avatar": (os.getenv("BOT_AVATAR") or os.path.join(here, "assets", "bot-avatar.png")).strip(),
         "data_dir": data_dir,
-        "port": int(os.getenv("PORT", "8080")),
-        "github_actions": os.getenv("GITHUB_ACTIONS", "") == "true",
-        "restart_after_min": int(os.getenv("RESTART_AFTER_MIN", "345")),
+        "port": int((os.getenv("PORT") or "8080").strip()),
+        "github_actions": (os.getenv("GITHUB_ACTIONS") or "").strip() == "true",
+        "restart_after_min": int((os.getenv("RESTART_AFTER_MIN") or "345").strip()),
     }
