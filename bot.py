@@ -69,6 +69,51 @@ def save_seen(seen):
         log.warning("No se pudo guardar seen_contacts: %s", e)
 
 
+
+# --------------------------------------------------------------------------
+# Enriquecer HTML: imágenes embebidas + quitar videos/sonidos
+# --------------------------------------------------------------------------
+def _enrich_html(html_bytes, base_url, out_path):
+    from bs4 import BeautifulSoup
+    import base64
+    try:
+        soup = BeautifulSoup(html_bytes, "lxml")
+    except Exception:
+        soup = BeautifulSoup(html_bytes, "html.parser")
+    # Quitar videos, audios, fuentes de sonido
+    for tag in soup.find_all(["video", "audio", "source", "track"]):
+        tag.decompose()
+    # Descargar imágenes y embebidas como base64 (sin truncar estructura)
+    for img in soup.find_all("img"):
+        src = img.get("src")
+        if not src:
+            continue
+        try:
+            import urllib.parse
+            abs_url = urllib.parse.urljoin(str(base_url), str(src))
+            req = urllib.request.Request(abs_url, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            })
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = resp.read()
+            # Evitar archivos gigantes (> 2 MB) para no romper el mensaje
+            if len(data) > 2_000_000:
+                continue
+            ct = resp.headers.get("Content-Type", "")
+            mime = "image/png"
+            if "jpeg" in ct or "jpg" in ct or str(src).lower().endswith((".jpg", ".jpeg")):
+                mime = "image/jpeg"
+            elif "gif" in ct or str(src).lower().endswith(".gif"):
+                mime = "image/gif"
+            elif "svg" in ct or str(src).lower().endswith(".svg"):
+                mime = "image/svg+xml"
+            b64 = base64.b64encode(data).decode("ascii")
+            img["src"] = f"data:{mime};base64,{b64}"
+        except Exception:
+            pass  # si falla la imagen, deja la original
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(str(soup))
+
 # --------------------------------------------------------------------------
 # Account setup
 # --------------------------------------------------------------------------
@@ -204,14 +249,9 @@ def on_message(bot, accid, event):
             })
             with urllib.request.urlopen(req, timeout=15) as resp:
                 html_bytes = resp.read()
-            # Guardar HTML completo sin truncar
             html_fd, html_path = tempfile.mkstemp(suffix=".html", dir=cfg["data_dir"])
-            try:
-                with os.fdopen(html_fd, "wb") as f:
-                    f.write(html_bytes)
-            except Exception:
-                os.close(html_fd)
-                raise
+            os.close(html_fd)
+            _enrich_html(html_bytes, url, html_path)
             # Enviar HTML como archivo adjunto
             bot.rpc.send_msg(accid, chat_id, MessageData(text=f"🌐 HTML completo de: {url}"))
             bot.rpc.send_msg(accid, chat_id, MessageData(file=html_path))
@@ -259,12 +299,8 @@ def on_message(bot, accid, event):
             with urllib.request.urlopen(req, timeout=15) as resp:
                 html_bytes = resp.read()
             html_fd, html_path = tempfile.mkstemp(suffix=".html", dir=cfg["data_dir"])
-            try:
-                with os.fdopen(html_fd, "wb") as f:
-                    f.write(html_bytes)
-            except Exception:
-                os.close(html_fd)
-                raise
+            os.close(html_fd)
+            _enrich_html(html_bytes, search_url, html_path)
             bot.rpc.send_msg(accid, chat_id, MessageData(text=f"🔍 Resultados para: {text}"))
             bot.rpc.send_msg(accid, chat_id, MessageData(file=html_path))
             # Captura opcional
