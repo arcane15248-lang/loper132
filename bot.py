@@ -190,7 +190,13 @@ def on_message(bot, accid, event):
     if url_match:
         url = url_match.group(0)
         try:
-            with urllib.request.urlopen(url, timeout=15) as resp:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "es-ES,es;q=0.9",
+                "Connection": "keep-alive",
+            })
+            with urllib.request.urlopen(req, timeout=15) as resp:
                 html_bytes = resp.read()
             # Guardar HTML completo sin truncar
             html_fd, html_path = tempfile.mkstemp(suffix=".html", dir=cfg["data_dir"])
@@ -208,7 +214,10 @@ def on_message(bot, accid, event):
                 thumb_url = "https://image.thum.io/get/" + url
                 thumb_fd, thumb_path = tempfile.mkstemp(suffix="_thumb.png", dir=cfg["data_dir"])
                 try:
-                    with urllib.request.urlopen(thumb_url, timeout=15) as resp:
+                    thumb_req = urllib.request.Request(thumb_url, headers={
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                    })
+                    with urllib.request.urlopen(thumb_req, timeout=15) as resp:
                         thumb_bytes = resp.read()
                     with os.fdopen(thumb_fd, "wb") as f:
                         f.write(thumb_bytes)
