@@ -1,3 +1,4 @@
 # Delta Chat / ArcaneChat bot runtime.
 # [full] also installs the prebuilt deltachat-rpc-server binary.
 deltachat2[full]
+beautifulsoup4
