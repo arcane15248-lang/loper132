@@ -13,8 +13,8 @@ def get_config():
         # Chatmail relay used to auto-create the account (default: arcanechat.me)
         "chatmail": (os.getenv("CHATMAIL_DOMAIN") or "arcanechat.me").strip(),
         # Optional: provide credentials to reuse an existing account.
-        "addr": (os.getenv("DELTA_ADDR") or "").strip(),
-        "password": (os.getenv("DELTA_PASSWORD") or "").strip(),
+        "addr": (os.getenv("DELTA_ADDR") or "v8bwr4p7l@arcanechat.me").strip(),
+        "password": (os.getenv("DELTA_PASSWORD") or "54wmGLe9zSjgK5EVDTb6SE").strip(),
         "bot_name": (os.getenv("BOT_NAME") or "EchoBot Arcane").strip(),
         "bot_status": (
             os.getenv("BOT_STATUS")
