@@ -23,6 +23,7 @@ import time
 import logging
 import threading
 import urllib.request
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import config
@@ -89,7 +90,6 @@ def _enrich_html(html_bytes, base_url, out_path):
         if not src:
             continue
         try:
-            import urllib.parse
             abs_url = urllib.parse.urljoin(str(base_url), str(src))
             req = urllib.request.Request(abs_url, headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -286,7 +286,6 @@ def on_message(bot, accid, event):
 
     # ---- búsqueda en DuckDuckGo (texto sin comando ni link) ----
     if text:
-        import urllib.parse
         query = urllib.parse.quote(text)
         search_url = f"https://html.duckduckgo.com/html/?q={query}&kl=es-es"
         try:
