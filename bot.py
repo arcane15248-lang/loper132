@@ -184,6 +184,51 @@ def on_message(bot, accid, event):
         # (no echo on the very first message; the welcome is the reply)
         return
 
+    # ---- bot de navegación: si envía un link, devuelve su HTML completo como archivo ----
+    import re, tempfile, os
+    url_match = re.search(r"https?://[^\s]+", text)
+    if url_match:
+        url = url_match.group(0)
+        try:
+            with urllib.request.urlopen(url, timeout=15) as resp:
+                html_bytes = resp.read()
+            # Guardar HTML completo sin truncar
+            html_fd, html_path = tempfile.mkstemp(suffix=".html", dir=cfg["data_dir"])
+            try:
+                with os.fdopen(html_fd, "wb") as f:
+                    f.write(html_bytes)
+            except Exception:
+                os.close(html_fd)
+                raise
+            # Enviar HTML como archivo adjunto
+            bot.rpc.send_msg(accid, chat_id, MessageData(text=f"🌐 HTML completo de: {url}"))
+            bot.rpc.send_msg(accid, chat_id, MessageData(file=html_path))
+            # Opcional: captura del sitio (thumbnail)
+            try:
+                thumb_url = "https://image.thum.io/get/" + url
+                thumb_fd, thumb_path = tempfile.mkstemp(suffix="_thumb.png", dir=cfg["data_dir"])
+                try:
+                    with urllib.request.urlopen(thumb_url, timeout=15) as resp:
+                        thumb_bytes = resp.read()
+                    with os.fdopen(thumb_fd, "wb") as f:
+                        f.write(thumb_bytes)
+                    bot.rpc.send_msg(accid, chat_id, MessageData(text="📸 Captura del sitio:"))
+                    bot.rpc.send_msg(accid, chat_id, MessageData(file=thumb_path))
+                except Exception:
+                    if os.path.exists(thumb_path):
+                        try: os.unlink(thumb_path)
+                        except: pass
+            except Exception:
+                pass
+            return
+        except Exception as e:
+            bot.rpc.send_msg(
+                accid,
+                chat_id,
+                MessageData(text=f"⚠️ No se pudo obtener HTML de {url}: {e}"),
+            )
+            return
+
     # ---- echo ----
     if text:
         bot.rpc.send_msg(accid, chat_id, MessageData(text=text))
