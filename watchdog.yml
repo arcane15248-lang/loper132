@@ -1,0 +1,38 @@
+name: Bot Watchdog
+
+# Safety net: every 6 minutes this checks whether the bot workflow
+# (bot.yml) has a run that is in_progress / queued / waiting. If not,
+# it dispatches a fresh run. This guarantees the bot stays online 24/7
+# even if a run crashes early or the self-redispatch fails.
+
+on:
+  schedule:
+    - cron: '*/6 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check & restart bot if needed
+        run: |
+          set -euo pipefail
+          active=$(gh api "repos/$REPO/actions/workflows/bot.yml/runs?per_page=30" \
+            --jq '[.workflow_runs[]
+                   | select(.status=="in_progress" or .status=="queued" or .status=="waiting")
+                   ] | length')
+          echo "Runs activas del bot: ${active:-0}"
+          if [ "${active:-0}" = "0" ]; then
+            echo "No hay ejecución activa -> despachando bot.yml"
+            gh workflow run bot.yml --ref "${GITHUB_REF_NAME:-main}"
+          else
+            echo "El bot ya está corriendo, no hago nada."
+          fi

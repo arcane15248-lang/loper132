@@ -1,0 +1,62 @@
+name: Bot 24/7 (ArcaneChat / DeltaChat echo)
+
+# This workflow RUNS the bot. It is triggered by:
+#   * a manual "Run workflow" button (workflow_dispatch)
+#   * the Watchdog cron (see watchdog.yml) which keeps it alive 24/7
+# The bot self-exits a few minutes before the 6h Actions limit so its
+# identity (keypair + account db) can be saved as an Artifact and picked
+# up by the next run, keeping the same invite link.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: arcanebot-single
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      CHATMAIL_DOMAIN: ${{ secrets.CHATMAIL_DOMAIN }}
+      DELTA_ADDR: ${{ secrets.DELTA_ADDR }}
+      DELTA_PASSWORD: ${{ secrets.DELTA_PASSWORD }}
+      BOT_NAME: ${{ secrets.BOT_NAME }}
+      BOT_STATUS: ${{ secrets.BOT_STATUS }}
+      BOT_DATA_DIR: ${{ github.workspace }}/bot_data
+      RESTART_AFTER_MIN: "345"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download bot identity (artifact)
+        uses: actions/download-artifact@v4
+        with:
+          name: bot-data
+          path: bot_data
+        continue-on-error: true
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        run: python bot.py
+
+      - name: Upload bot identity (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-data
+          path: bot_data
+          overwrite: true
+          retention-days: 90
