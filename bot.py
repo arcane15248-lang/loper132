@@ -172,6 +172,12 @@ def on_message(bot, accid, event):
     if text == "/about":
         bot.rpc.send_msg(accid, chat_id, MessageData(text=build_about(cfg["bot_name"])))
         return
+    if text.startswith("/echo "):
+        bot.rpc.send_msg(accid, chat_id, MessageData(text=text[len("/echo "):]))
+        return
+    if text == "/echo":
+        bot.rpc.send_msg(accid, chat_id, MessageData(text="Uso: /echo <texto a repetir>"))
+        return
 
     # ---- first contact -> welcome (after encryption is established) ----
     seen = load_seen()
@@ -238,10 +244,54 @@ def on_message(bot, accid, event):
             )
             return
 
-    # ---- echo ----
+    # ---- búsqueda en DuckDuckGo (texto sin comando ni link) ----
     if text:
-        bot.rpc.send_msg(accid, chat_id, MessageData(text=text))
-        return
+        import urllib.parse
+        query = urllib.parse.quote(text)
+        search_url = f"https://html.duckduckgo.com/html/?q={query}"
+        try:
+            req = urllib.request.Request(search_url, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "es-ES,es;q=0.9",
+                "Connection": "keep-alive",
+            })
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                html_bytes = resp.read()
+            html_fd, html_path = tempfile.mkstemp(suffix=".html", dir=cfg["data_dir"])
+            try:
+                with os.fdopen(html_fd, "wb") as f:
+                    f.write(html_bytes)
+            except Exception:
+                os.close(html_fd)
+                raise
+            bot.rpc.send_msg(accid, chat_id, MessageData(text=f"🔍 Resultados para: {text}"))
+            bot.rpc.send_msg(accid, chat_id, MessageData(file=html_path))
+            # Captura opcional
+            try:
+                thumb_url = "https://image.thum.io/get/" + search_url
+                thumb_fd, thumb_path = tempfile.mkstemp(suffix="_search.png", dir=cfg["data_dir"])
+                try:
+                    thumb_req = urllib.request.Request(thumb_url, headers={
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                    })
+                    with urllib.request.urlopen(thumb_req, timeout=15) as resp:
+                        thumb_bytes = resp.read()
+                    with os.fdopen(thumb_fd, "wb") as f:
+                        f.write(thumb_bytes)
+                    bot.rpc.send_msg(accid, chat_id, MessageData(text="📸 Captura de resultados:"))
+                    bot.rpc.send_msg(accid, chat_id, MessageData(file=thumb_path))
+                except Exception:
+                    if os.path.exists(thumb_path):
+                        try: os.unlink(thumb_path)
+                        except: pass
+            except Exception:
+                pass
+            return
+        except Exception as e:
+            bot.rpc.send_msg(accid, chat_id, MessageData(text=f"⚠️ Búsqueda fallida para '{text}': {e}"))
+            return
+
     # echo a file/attachment if there is no text
     f = getattr(msg, "file", None)
     if f:
