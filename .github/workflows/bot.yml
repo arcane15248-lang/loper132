@@ -41,12 +41,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download bot identity (artifact)
-        uses: actions/download-artifact@v4
+      - name: Download bot identity (artifact from previous run)
+        uses: dawidd6/action-download-artifact@v6
         with:
           name: bot-data
           path: bot_data
+          workflow: bot.yml
+          branch: ${{ github.ref }}
+          event: workflow_dispatch
+          token: ${{ secrets.GITHUB_TOKEN }}
+          if_no_artifact_found: ignore
         continue-on-error: true
+
+      - name: Verificar bot_data (debug)
+        run: ls -la bot_data || echo "bot_data vacío / no descargado"
 
       - name: Install dependencies
         run: pip install -r requirements.txt
